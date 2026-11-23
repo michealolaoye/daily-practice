@@ -2,6 +2,26 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-11-23
+
+Added `scripts/astar.py` - shortest paths on a text map with A*, weighted
+cells, optional diagonals, and the path drawn back onto the map. I wanted a
+small version I could check against a plain Dijkstra.
+
+Decisions I want to remember:
+
+- The heuristic only has to never overestimate. Manhattan works for four-way
+  moves and Chebyshev for eight-way, as long as every cell costs at least 1.
+- `heapq` has no decrease-key, so a cheaper route pushes a second entry and
+  the stale one is skipped when popped.
+- Break ties towards the larger cost so far; otherwise A* fans out across a
+  flat grid looking at cells that are no better.
+- A diagonal move must have both orthogonal neighbours open. Without that rule
+  a path slips between two walls that only touch at a corner.
+- The random test runs 300 maps both ways against Dijkstra and also walks each
+  returned path to check the cost adds up, so it checks the path and not just
+  the number.
+
 ## 2026-11-20
 
 Added `scripts/cronexpr.py` - parse a five-field cron expression and print its
