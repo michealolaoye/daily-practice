@@ -73,6 +73,8 @@ def solve(num_vars, clauses):
     work = []
     for c in clauses:
         lits = set(c)
+        if not lits:
+            return None  # an empty clause can never be satisfied
         if any(-l in lits for l in lits):
             continue  # a tautology is always true
         work.append(frozenset(lits))
