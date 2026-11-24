@@ -2,6 +2,27 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-11-24
+
+Added `scripts/dpll.py` - a SAT solver (DPLL with unit propagation and pure
+literals) that reads DIMACS CNF and answers the way SAT competitions do, with
+exit codes 10 and 20. A lot of other problems turn into SAT, and DPLL is the
+smallest version of it that is still worth running.
+
+Decisions I want to remember:
+
+- Unit propagation does most of the work. Keep simplifying until nothing is
+  forced, and only then branch.
+- Clauses are frozensets and every assignment builds a new list. Backtracking
+  is then just returning, with no undo log to get wrong.
+- Branch on the variable most common in the shortest clauses; those are the
+  ones nearest to forcing something.
+- The random test caught a real bug I had not thought of: a formula holding an
+  empty clause crashed the branching step on an empty score table. Empty
+  clause now means unsatisfiable up front.
+- No clause learning, so pigeonhole stops being cheap after about five
+  pigeons. Fine for puzzles, which is what it is for.
+
 ## 2026-11-23
 
 Added `scripts/astar.py` - shortest paths on a text map with A*, weighted
