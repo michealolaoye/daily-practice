@@ -2,6 +2,29 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-11-25
+
+Added `scripts/bktree.py` - a BK-tree for fuzzy word lookup, with a radius
+search, a k-nearest search and a small CLI. A linear scan with an edit distance
+per word is fine until the list gets long; this makes the same question cheap.
+
+Decisions I want to remember:
+
+- The pruning is the triangle inequality and nothing else: if the query is at
+  distance D from a node, matches within r sit under children stored at
+  distances D-r to D+r.
+- `nearest` shrinks its radius as it finds candidates. The bound has to be
+  inclusive, or words tying with the current worst get skipped and the
+  tie-break by word comes out wrong. The random test with ties is what checks
+  this.
+- Plain Levenshtein, deliberately. The easy transposition variant (optimal
+  string alignment) isn't a true metric, and a BK-tree silently loses matches
+  if its metric breaks the triangle inequality.
+- A test counts distance calls through a swapped-in function to show it really
+  skips work (under half the list), not just returns the right answers.
+- One test failure was mine: I had the order of `books` and `boon` backwards.
+  `k` sorts before `n`.
+
 ## 2026-11-24
 
 Added `scripts/dpll.py` - a SAT solver (DPLL with unit propagation and pure
