@@ -2,6 +2,30 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-11-26
+
+Added `scripts/sha256.py` - SHA-256 and HMAC-SHA-256 written out from FIPS
+180-4 and RFC 2104, with a hashlib-shaped object (`update`, `digest`, `copy`)
+and a `sha256sum`-style CLI. Slow on purpose to read; `hashlib` is the
+reference it is tested against.
+
+Decisions I want to remember:
+
+- Padding is a `0x80` byte, zeros up to 56 mod 64, then the length in bits as
+  8 bytes. A tail of 56 to 63 bytes has no room for the length and spills into
+  a second block; the tests walk every length from 0 to 199 for that.
+- Python integers don't wrap, so every addition is masked to 32 bits, and `~e`
+  has to be masked too because it is negative.
+- `update` buffers partial blocks and `digest` pads a copy of the tail, so
+  asking for a digest mid-stream doesn't disturb the hash. A test calls it
+  twice and keeps updating.
+- Refuse `str` rather than guess an encoding; a silently wrong encoding is how
+  hashes stop matching across machines.
+- The CLI reads files in binary, in chunks, so CRLF content is untouched and a
+  big file never has to fit in memory. A test hashes CRLF bytes to pin it.
+- It passed every vector on the first run, which is why I added the random
+  split-update test: it is the part a fixed vector doesn't exercise.
+
 ## 2026-11-25
 
 Added `scripts/bktree.py` - a BK-tree for fuzzy word lookup, with a radius
