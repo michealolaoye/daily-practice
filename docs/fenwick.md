@@ -49,7 +49,7 @@ print one result each.
 ## Real example
 
 ```
-$ printf '3 1 4 1 5\nprefix 2\nsum 1 3\nadd 2 10\nsum 1 3\nfind 15\n' | python scripts/fenwick.py
+$ printf '3 1 4 1 5\nprefix 2\nsum 1 3\nadd 2 10\nsum 1 3\nfind 19\n' | python scripts/fenwick.py
 8
 6
 16
