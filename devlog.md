@@ -2,6 +2,32 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-11-27
+
+Added `scripts/fenwick.py` - Fenwick (binary indexed) trees: point updates and
+prefix or range sums in O(log n), a `lower_bound` search, and a `RangeFenwick`
+that handles range adds and range sums together. A small script CLI sits on
+top for poking at it.
+
+Decisions I want to remember:
+
+- Slot `i` holds the sum of the `i & -i` values ending there. Queries clear the
+  lowest set bit, updates add it. Everything else follows from that.
+- The build is linear: each node pushes its total to its parent once. A test
+  checks the tree is identical to one built with n adds, for sizes around the
+  powers of two.
+- `lower_bound` walks down the tree with power-of-two steps rather than
+  binary-searching over prefix queries. Checked against a linear scan for every
+  target, with zeros in the data, since zeros are where "first index" gets
+  ambiguous.
+- Range updates keep two trees, one over differences and one over `i * d[i]`.
+  A range add ending at the last element has no "one past the end" slot, so
+  that second point update is skipped; a test covers it.
+- Negative indices raise rather than wrapping like Python lists. `prefix(-1)`
+  is the one allowed exception and means the empty prefix.
+- I got a CLI test expectation wrong (11 is first reached at index 2, not 3);
+  the code was right.
+
 ## 2026-11-26
 
 Added `scripts/sha256.py` - SHA-256 and HMAC-SHA-256 written out from FIPS
