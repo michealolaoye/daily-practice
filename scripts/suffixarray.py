@@ -143,9 +143,11 @@ def longest_common_substring(a, b):
 
 
 def _read(name):
+    # Always UTF-8 and no newline translation, so offsets don't depend on the
+    # platform (stdin would otherwise use the locale encoding).
     if name == "-":
-        return sys.stdin.read()
-    with open(name, encoding="utf-8") as f:
+        return sys.stdin.buffer.read().decode("utf-8")
+    with open(name, encoding="utf-8", newline="") as f:
         return f.read()
 
 
