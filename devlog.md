@@ -2,6 +2,35 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-11-30
+
+Added `scripts/suffixarray.py` - a suffix array with an LCP array, and on top
+of them substring search, longest repeated substring, a distinct-substring
+count and the longest common substring of two texts. Every answer is checked
+against the obvious quadratic version.
+
+Decisions I want to remember:
+
+- Prefix doubling: re-rank suffixes by (rank of first k, rank of next k) and
+  double k until all ranks differ. A suffix that has run out gets key -1 so
+  shorter suffixes sort first. All-equal text is the worst case and has its
+  own test.
+- Kasai's LCP walks suffixes in text order because the shared length can only
+  drop by one from one suffix to the next. That is the whole reason it is
+  linear.
+- Search is two binary searches comparing only the first len(pattern)
+  characters. My first version tried to do the upper bound in one clever
+  bisect call; I replaced it with two plain searches before testing, because I
+  could not explain it.
+- distinct substrings = n(n+1)/2 - sum(lcp). Easy to forget, easy to test.
+- For the common substring I join the texts with the integer -1, not a
+  character, so no input can contain the separator. A test uses NUL in the
+  text to prove it, and another checks a match can't straddle the join.
+- Real bug from the tests: the CLI read stdin with the locale encoding (cp1252
+  on this machine) but files as UTF-8, so bad UTF-8 on stdin was silently
+  accepted and offsets differed by platform. Both now read UTF-8 with no
+  newline translation.
+
 ## 2026-11-27
 
 Added `scripts/fenwick.py` - Fenwick (binary indexed) trees: point updates and
