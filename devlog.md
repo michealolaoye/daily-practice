@@ -2,6 +2,33 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-02
+
+Added `scripts/ahocorasick.py` - Aho-Corasick multi-pattern search: build an
+automaton from the patterns once, then scan a text in a single pass. It also
+has a leftmost-longest "replace all" built on the same scan, and a small CLI.
+
+Decisions I want to remember:
+
+- Failure links are built breadth first. A node's failure target is always
+  shallower than the node, so by the time I need it, it is already finished.
+- The part that is easy to get wrong is output. Every pattern that is a suffix
+  of the current node's string also matches, but walking all failure links to
+  find them is slow. Each node stores a "dictionary link" to the nearest suffix
+  node that ends a pattern, so the scan only visits real matches.
+- Matches at the same end come out longest first without any sorting, because
+  the node reached ends the longest one and each dictionary link is shorter.
+- Replacement: sort matches by (start, -length), keep each one that starts at
+  or after the previous end. A naive "try every pattern at every position"
+  version is in the tests and gives the same answer on 500 random cases.
+- Empty patterns are rejected with ValueError. They would match at every
+  position, and I'd rather fail loudly than return n+1 meaningless matches.
+- The CLI reads UTF-8 with no newline translation, the same rule as
+  suffixarray.py, so offsets mean the same thing on every platform.
+- It passed on the first run, so I checked the claim that matters, that
+  nothing is reported twice and nothing is missed, with the random comparison
+  against `str.find` rather than only the textbook example.
+
 ## 2026-11-30
 
 Added `scripts/suffixarray.py` - a suffix array with an LCP array, and on top
