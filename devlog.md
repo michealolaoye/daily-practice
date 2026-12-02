@@ -2,6 +2,176 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-02
+
+Added `scripts/ahocorasick.py` - Aho-Corasick multi-pattern search: build an
+automaton from the patterns once, then scan a text in a single pass. It also
+has a leftmost-longest "replace all" built on the same scan, and a small CLI.
+
+Decisions I want to remember:
+
+- Failure links are built breadth first. A node's failure target is always
+  shallower than the node, so by the time I need it, it is already finished.
+- The part that is easy to get wrong is output. Every pattern that is a suffix
+  of the current node's string also matches, but walking all failure links to
+  find them is slow. Each node stores a "dictionary link" to the nearest suffix
+  node that ends a pattern, so the scan only visits real matches.
+- Matches at the same end come out longest first without any sorting, because
+  the node reached ends the longest one and each dictionary link is shorter.
+- Replacement: sort matches by (start, -length), keep each one that starts at
+  or after the previous end. A naive "try every pattern at every position"
+  version is in the tests and gives the same answer on 500 random cases.
+- Empty patterns are rejected with ValueError. They would match at every
+  position, and I'd rather fail loudly than return n+1 meaningless matches.
+- The CLI reads UTF-8 with no newline translation, the same rule as
+  suffixarray.py, so offsets mean the same thing on every platform.
+- It passed on the first run, so I checked the claim that matters, that
+  nothing is reported twice and nothing is missed, with the random comparison
+  against `str.find` rather than only the textbook example.
+
+## 2026-11-30
+
+Added `scripts/suffixarray.py` - a suffix array with an LCP array, and on top
+of them substring search, longest repeated substring, a distinct-substring
+count and the longest common substring of two texts. Every answer is checked
+against the obvious quadratic version.
+
+Decisions I want to remember:
+
+- Prefix doubling: re-rank suffixes by (rank of first k, rank of next k) and
+  double k until all ranks differ. A suffix that has run out gets key -1 so
+  shorter suffixes sort first. All-equal text is the worst case and has its
+  own test.
+- Kasai's LCP walks suffixes in text order because the shared length can only
+  drop by one from one suffix to the next. That is the whole reason it is
+  linear.
+- Search is two binary searches comparing only the first len(pattern)
+  characters. My first version tried to do the upper bound in one clever
+  bisect call; I replaced it with two plain searches before testing, because I
+  could not explain it.
+- distinct substrings = n(n+1)/2 - sum(lcp). Easy to forget, easy to test.
+- For the common substring I join the texts with the integer -1, not a
+  character, so no input can contain the separator. A test uses NUL in the
+  text to prove it, and another checks a match can't straddle the join.
+- Real bug from the tests: the CLI read stdin with the locale encoding (cp1252
+  on this machine) but files as UTF-8, so bad UTF-8 on stdin was silently
+  accepted and offsets differed by platform. Both now read UTF-8 with no
+  newline translation.
+
+## 2026-11-27
+
+Added `scripts/fenwick.py` - Fenwick (binary indexed) trees: point updates and
+prefix or range sums in O(log n), a `lower_bound` search, and a `RangeFenwick`
+that handles range adds and range sums together. A small script CLI sits on
+top for poking at it.
+
+Decisions I want to remember:
+
+- Slot `i` holds the sum of the `i & -i` values ending there. Queries clear the
+  lowest set bit, updates add it. Everything else follows from that.
+- The build is linear: each node pushes its total to its parent once. A test
+  checks the tree is identical to one built with n adds, for sizes around the
+  powers of two.
+- `lower_bound` walks down the tree with power-of-two steps rather than
+  binary-searching over prefix queries. Checked against a linear scan for every
+  target, with zeros in the data, since zeros are where "first index" gets
+  ambiguous.
+- Range updates keep two trees, one over differences and one over `i * d[i]`.
+  A range add ending at the last element has no "one past the end" slot, so
+  that second point update is skipped; a test covers it.
+- Negative indices raise rather than wrapping like Python lists. `prefix(-1)`
+  is the one allowed exception and means the empty prefix.
+- I got a CLI test expectation wrong (11 is first reached at index 2, not 3);
+  the code was right.
+
+## 2026-11-26
+
+Added `scripts/sha256.py` - SHA-256 and HMAC-SHA-256 written out from FIPS
+180-4 and RFC 2104, with a hashlib-shaped object (`update`, `digest`, `copy`)
+and a `sha256sum`-style CLI. Slow on purpose to read; `hashlib` is the
+reference it is tested against.
+
+Decisions I want to remember:
+
+- Padding is a `0x80` byte, zeros up to 56 mod 64, then the length in bits as
+  8 bytes. A tail of 56 to 63 bytes has no room for the length and spills into
+  a second block; the tests walk every length from 0 to 199 for that.
+- Python integers don't wrap, so every addition is masked to 32 bits, and `~e`
+  has to be masked too because it is negative.
+- `update` buffers partial blocks and `digest` pads a copy of the tail, so
+  asking for a digest mid-stream doesn't disturb the hash. A test calls it
+  twice and keeps updating.
+- Refuse `str` rather than guess an encoding; a silently wrong encoding is how
+  hashes stop matching across machines.
+- The CLI reads files in binary, in chunks, so CRLF content is untouched and a
+  big file never has to fit in memory. A test hashes CRLF bytes to pin it.
+- It passed every vector on the first run, which is why I added the random
+  split-update test: it is the part a fixed vector doesn't exercise.
+
+## 2026-11-25
+
+Added `scripts/bktree.py` - a BK-tree for fuzzy word lookup, with a radius
+search, a k-nearest search and a small CLI. A linear scan with an edit distance
+per word is fine until the list gets long; this makes the same question cheap.
+
+Decisions I want to remember:
+
+- The pruning is the triangle inequality and nothing else: if the query is at
+  distance D from a node, matches within r sit under children stored at
+  distances D-r to D+r.
+- `nearest` shrinks its radius as it finds candidates. The bound has to be
+  inclusive, or words tying with the current worst get skipped and the
+  tie-break by word comes out wrong. The random test with ties is what checks
+  this.
+- Plain Levenshtein, deliberately. The easy transposition variant (optimal
+  string alignment) isn't a true metric, and a BK-tree silently loses matches
+  if its metric breaks the triangle inequality.
+- A test counts distance calls through a swapped-in function to show it really
+  skips work (under half the list), not just returns the right answers.
+- One test failure was mine: I had the order of `books` and `boon` backwards.
+  `k` sorts before `n`.
+
+## 2026-11-24
+
+Added `scripts/dpll.py` - a SAT solver (DPLL with unit propagation and pure
+literals) that reads DIMACS CNF and answers the way SAT competitions do, with
+exit codes 10 and 20. A lot of other problems turn into SAT, and DPLL is the
+smallest version of it that is still worth running.
+
+Decisions I want to remember:
+
+- Unit propagation does most of the work. Keep simplifying until nothing is
+  forced, and only then branch.
+- Clauses are frozensets and every assignment builds a new list. Backtracking
+  is then just returning, with no undo log to get wrong.
+- Branch on the variable most common in the shortest clauses; those are the
+  ones nearest to forcing something.
+- The random test caught a real bug I had not thought of: a formula holding an
+  empty clause crashed the branching step on an empty score table. Empty
+  clause now means unsatisfiable up front.
+- No clause learning, so pigeonhole stops being cheap after about five
+  pigeons. Fine for puzzles, which is what it is for.
+
+## 2026-11-23
+
+Added `scripts/astar.py` - shortest paths on a text map with A*, weighted
+cells, optional diagonals, and the path drawn back onto the map. I wanted a
+small version I could check against a plain Dijkstra.
+
+Decisions I want to remember:
+
+- The heuristic only has to never overestimate. Manhattan works for four-way
+  moves and Chebyshev for eight-way, as long as every cell costs at least 1.
+- `heapq` has no decrease-key, so a cheaper route pushes a second entry and
+  the stale one is skipped when popped.
+- Break ties towards the larger cost so far; otherwise A* fans out across a
+  flat grid looking at cells that are no better.
+- A diagonal move must have both orthogonal neighbours open. Without that rule
+  a path slips between two walls that only touch at a corner.
+- The random test runs 300 maps both ways against Dijkstra and also walks each
+  returned path to check the cost adds up, so it checks the path and not just
+  the number.
+
 ## 2026-11-20
 
 Added `scripts/cronexpr.py` - parse a five-field cron expression and print its
