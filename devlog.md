@@ -2,6 +2,34 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-03
+
+Added `scripts/kdtree.py` - a k-d tree with nearest, k-nearest, radius and box
+queries, plus `insert` and a small CLI. Everything is compared with a plain
+linear scan on random points.
+
+Decisions I want to remember:
+
+- The tie rule is the thing to get right. After sorting I move the split point
+  left past equal values, so the left subtree is strictly smaller and the right
+  is greater-or-equal; insert and the box search use the same rule. The tests
+  use a tiny coordinate range on purpose so duplicates and ties are everywhere.
+- The far side of a split is only worth visiting if the plane is closer than the
+  current k-th best. I push it with a bound of the squared plane distance and
+  skip it when the bound already exceeds the worst kept. It is the loose bound
+  (just the plane), which is always safe.
+- Queries and height() use an explicit stack. A tree built by inserting sorted
+  points is a long chain, and recursion would hit Python's limit; there is a
+  400-point test for exactly that.
+- Ties at the k-th distance aren't broken in any defined way, so the test
+  compares distances exactly and points only where they can't tie. The docs say
+  so rather than promising an order I don't guarantee.
+- Everything passed first time, which made me suspicious. I broke the pruning
+  bound on purpose (multiplied it by 4) and six tests failed, so the comparison
+  against the scan really does check the pruning.
+- CLI quirk: a query like `-1,2` looks like an option to argparse, so negative
+  coordinates need `--` first. It is tested and written in the docs.
+
 ## 2026-12-02
 
 Added `scripts/ahocorasick.py` - Aho-Corasick multi-pattern search: build an
