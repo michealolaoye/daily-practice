@@ -2,6 +2,29 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-04
+
+Added `scripts/fracmatrix.py` - exact linear algebra on matrices of `Fraction`s:
+RREF, rank, determinant, inverse, solving systems (with free variables) and null
+spaces. The point is that "is the pivot zero?" has a real answer, no tolerance.
+
+Things I want to remember:
+
+- One Gauss-Jordan routine does the work for rank, inverse, solve and null
+  space. Inconsistency is just a pivot landing in the `b` column.
+- The determinant is its own forward-elimination loop that tracks the sign of
+  each row swap. I broke that sign on purpose and five tests failed, so the
+  checks (Leibniz sum, Cramer's rule, det(AB) = det(A)det(B)) do bite.
+- Rank is checked against the largest non-zero minor, using entries in
+  -1..1 so rank-deficient matrices come up often instead of almost never.
+- Floats are rejected rather than converted. `Fraction(0.1)` is a 55-digit
+  fraction, and a matrix quietly built from that is worse than an error.
+  Strings like "0.1" are fine because they convert exactly.
+- The 8x8 Hilbert matrix is a nice sanity check: its inverse is all integers,
+  with n^2 in the corner, and exact arithmetic reproduces that.
+- Nothing failed on the first run apart from a leftover no-op assertion I
+  deleted, so the mutation check was the real evidence that the tests work.
+
 ## 2026-12-03
 
 Added `scripts/kdtree.py` - a k-d tree with nearest, k-nearest, radius and box
