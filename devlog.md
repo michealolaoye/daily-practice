@@ -2,6 +2,35 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-06
+
+Added `scripts/numtheory.py` - Miller-Rabin, Pollard's rho (Brent), extended
+gcd, modular inverse, CRT for non-coprime moduli, totient, divisors, the Jacobi
+symbol and Tonelli-Shanks square roots. All checked against brute-force
+definitions on small inputs and against awkward big ones.
+
+Things I want to remember:
+
+- Miller-Rabin with the first 13 primes as bases is proven for n < 3.3e24. Above
+  that I add 12 more bases, which is "no known counterexample", not a proof, and
+  the docs say so. Shrinking the bases to 2, 3, 5, 7 makes the strong
+  pseudoprime test fail (3215031751 is the one that gets through).
+- The first draft of the hard-semiprime test hung for ten minutes, and the bug
+  was in my test: I had put in two 67-bit primes, which needs about 10^10 rho
+  steps. Rho costs about the square root of the smallest factor, so the test
+  now uses two 40-bit primes (a million steps).
+- I wrote in the docs that rho "keeps returning n" on prime squares, so I
+  special-cased perfect squares. Then I tried rho on p^2 directly and it works
+  fine. The special case stays because it is cheap, but the claim was a guess
+  I had not checked, so I rewrote that paragraph.
+- Brent's version takes one gcd per batch of 128 steps. If the batch overshoots
+  and the gcd is n, replay it one step at a time.
+- `crt` with non-coprime moduli is the part that is easy to get wrong: combine
+  one congruence at a time and require gcd(m, n) to divide the residue
+  difference.
+- Tonelli-Shanks is only needed for p = 1 mod 4; 998244353 = 119 * 2^23 + 1 is
+  the slow case, so it is tested explicitly. Every residue of 17 primes checked.
+
 ## 2026-12-04
 
 Added `scripts/fracmatrix.py` - exact linear algebra on matrices of `Fraction`s:
