@@ -2,6 +2,37 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-07
+
+Added `scripts/myers.py` - bit-parallel edit distance and approximate substring
+search (Myers 1999, Hyyro's version). A column of the dynamic-programming table
+lives in two Python integers, so a whole column moves forward in a handful of
+operations. The plain table is the reference for everything.
+
+Things I want to remember:
+
+- The whole trick is one line: `(((Eq & Pv) + Pv) ^ Pv) | Eq`. The carry of a
+  big addition ripples along a run of cells the way a diagonal run of matches
+  would in the table. Python's unbounded integers mean there is no block
+  handling for patterns longer than 64.
+- Edit distance and substring search differ by one bit: for the distance the top
+  row is 0, 1, 2, ..., so a 1 is shifted in; for search the top row is zeros.
+  Delete that `| 1` and six tests fail, which is a nice confirmation that the
+  tests notice.
+- Everything must be masked to the pattern length, because `~x` in Python is a
+  negative number, not a 64-bit complement.
+- Search reports end positions, not starts. A real hit lights up several
+  neighbouring ends (an insertion or deletion at the edge still scores within
+  k), so the test for planted copies allows a few positions of slack.
+- My first large-text test was vacuous: random text almost never contains the
+  pattern within 3 edits, so the loop over hits ran zero times and passed. I
+  plant edited copies now and assert each is found.
+- The CLI test caught a real bug: input is decoded as UTF-8 but output went
+  through the console code page, so `cafe` with an accent came out as cp1252
+  bytes. Same family as the stdin bug from the suffix array.
+- Speed: two 20,000-symbol strings with 400 differences in 0.4 s. The table it
+  replaces would be 400 million cells.
+
 ## 2026-12-06
 
 Added `scripts/numtheory.py` - Miller-Rabin, Pollard's rho (Brent), extended
