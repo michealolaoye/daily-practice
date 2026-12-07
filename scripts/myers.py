@@ -135,6 +135,8 @@ def main(argv=None):
     except UnicodeDecodeError as err:
         print(f"myers: not valid UTF-8: {err}", file=sys.stderr)
         return 1
+    # Input is read as UTF-8, so write UTF-8 too whatever the console's code page is.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     pattern = args.pattern.lower() if args.i else args.pattern
     found = False
     for number, line in enumerate(text.splitlines(), 1):
