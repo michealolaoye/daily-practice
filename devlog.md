@@ -2,6 +2,36 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-08
+
+Added `scripts/simplex.py` - the two-phase simplex method for linear programs,
+in exact `Fraction` arithmetic, with a small text format for the CLI. The
+references are vertex enumeration and strong duality.
+
+Things I want to remember:
+
+- Exact arithmetic removes the tolerance question completely. A reduced cost is
+  negative or it is not, and answers like `34/5` come out as themselves.
+- Bland's rule (lowest index enters, lowest index leaves on ties) cannot cycle.
+  I checked the other direction as a mutation: with the "most negative cost"
+  rule, Beale's example never finishes. That shows up as a hang, not a failure,
+  so it is a mutation check I ran by hand rather than something the suite can
+  report.
+- I also removed just the leaving-variable tie-break and *nothing failed*. So
+  that half of Bland's rule is not covered by any test I wrote; the example that
+  needs it (if there is one in my random problems) did not turn up. Worth saying
+  out loud rather than claiming the rule is fully pinned down.
+- Phase 1 leaves artificial variables in the basis at value zero when equalities
+  are redundant. Pivoting them out, or deleting the row if there is no column to
+  pivot on, handles duplicate equalities. The balanced transportation problem is
+  exactly this case.
+- Strong duality was the nicest test: solve the primal and, separately, the dual
+  built from the transposed matrix; the values must match, or primal unbounded
+  must pair with dual infeasible. It uses no vertex enumeration at all, so it
+  disagrees with the code in different ways than the brute force would.
+- My own mistake: the first draft of the diet-problem test said the optimum was
+  28/5. The solver said 34/5; 2 * 8/5 + 3 * 6/5 is 34/5. The test was wrong.
+
 ## 2026-12-07
 
 Added `scripts/myers.py` - bit-parallel edit distance and approximate substring
