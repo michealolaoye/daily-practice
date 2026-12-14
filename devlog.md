@@ -2,6 +2,21 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-14
+
+Added `scripts/maxflow.py` - maximum flow and minimum cut with Dinic's
+algorithm. The reference is brute force over every cut.
+
+Things I want to remember:
+
+- Max-flow min-cut makes testing easy at any size. A legal flow and a cut with
+  the same total prove each other, so large random graphs need no second solver.
+- The reverse edges are the whole trick. Without updating them, 8 tests fail.
+- A recursive path search would hit Python's recursion limit on a long chain,
+  so the search keeps its own list of edges and pops on a dead end.
+- Forgetting to advance the pointer after a dead end does not give a wrong
+  answer, it gives no answer: the suite just hangs.
+
 ## 2026-12-08
 
 Added `scripts/simplex.py` - the two-phase simplex method for linear programs,
