@@ -2,6 +2,21 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-15
+
+Added `scripts/hungarian.py` - minimum or maximum cost assignment, exact
+arithmetic, checked against trying every assignment.
+
+Things I want to remember:
+
+- Two properties I could test without a second solver: adding a constant to one
+  row moves the answer by that constant, and in an optimal matching no swap of
+  two rows can do better.
+- Using `None` for "not reached yet" instead of infinity means `Fraction`s and
+  50-digit integers go through the same code path as small ints.
+- Every mutation I tried (not updating `u`, not updating visited nodes, ignoring
+  `maximize`) was caught. I did not try a mutation on the path-flipping loop.
+
 ## 2026-12-14
 
 Added `scripts/maxflow.py` - maximum flow and minimum cut with Dinic's
