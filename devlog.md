@@ -2,6 +2,177 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-15
+
+Added `scripts/hungarian.py` - minimum or maximum cost assignment, exact
+arithmetic, checked against trying every assignment.
+
+Things I want to remember:
+
+- Two properties I could test without a second solver: adding a constant to one
+  row moves the answer by that constant, and in an optimal matching no swap of
+  two rows can do better.
+- Using `None` for "not reached yet" instead of infinity means `Fraction`s and
+  50-digit integers go through the same code path as small ints.
+- Every mutation I tried (not updating `u`, not updating visited nodes, ignoring
+  `maximize`) was caught. I did not try a mutation on the path-flipping loop.
+
+## 2026-12-14
+
+Added `scripts/maxflow.py` - maximum flow and minimum cut with Dinic's
+algorithm. The reference is brute force over every cut.
+
+Things I want to remember:
+
+- Max-flow min-cut makes testing easy at any size. A legal flow and a cut with
+  the same total prove each other, so large random graphs need no second solver.
+- The reverse edges are the whole trick. Without updating them, 8 tests fail.
+- A recursive path search would hit Python's recursion limit on a long chain,
+  so the search keeps its own list of edges and pops on a dead end.
+- Forgetting to advance the pointer after a dead end does not give a wrong
+  answer, it gives no answer: the suite just hangs.
+
+## 2026-12-08
+
+Added `scripts/simplex.py` - the two-phase simplex method for linear programs,
+in exact `Fraction` arithmetic, with a small text format for the CLI. The
+references are vertex enumeration and strong duality.
+
+Things I want to remember:
+
+- Exact arithmetic removes the tolerance question completely. A reduced cost is
+  negative or it is not, and answers like `34/5` come out as themselves.
+- Bland's rule (lowest index enters, lowest index leaves on ties) cannot cycle.
+  I checked the other direction as a mutation: with the "most negative cost"
+  rule, Beale's example never finishes. That shows up as a hang, not a failure,
+  so it is a mutation check I ran by hand rather than something the suite can
+  report.
+- I also removed just the leaving-variable tie-break and *nothing failed*. So
+  that half of Bland's rule is not covered by any test I wrote; the example that
+  needs it (if there is one in my random problems) did not turn up. Worth saying
+  out loud rather than claiming the rule is fully pinned down.
+- Phase 1 leaves artificial variables in the basis at value zero when equalities
+  are redundant. Pivoting them out, or deleting the row if there is no column to
+  pivot on, handles duplicate equalities. The balanced transportation problem is
+  exactly this case.
+- Strong duality was the nicest test: solve the primal and, separately, the dual
+  built from the transposed matrix; the values must match, or primal unbounded
+  must pair with dual infeasible. It uses no vertex enumeration at all, so it
+  disagrees with the code in different ways than the brute force would.
+- My own mistake: the first draft of the diet-problem test said the optimum was
+  28/5. The solver said 34/5; 2 * 8/5 + 3 * 6/5 is 34/5. The test was wrong.
+
+## 2026-12-07
+
+Added `scripts/myers.py` - bit-parallel edit distance and approximate substring
+search (Myers 1999, Hyyro's version). A column of the dynamic-programming table
+lives in two Python integers, so a whole column moves forward in a handful of
+operations. The plain table is the reference for everything.
+
+Things I want to remember:
+
+- The whole trick is one line: `(((Eq & Pv) + Pv) ^ Pv) | Eq`. The carry of a
+  big addition ripples along a run of cells the way a diagonal run of matches
+  would in the table. Python's unbounded integers mean there is no block
+  handling for patterns longer than 64.
+- Edit distance and substring search differ by one bit: for the distance the top
+  row is 0, 1, 2, ..., so a 1 is shifted in; for search the top row is zeros.
+  Delete that `| 1` and six tests fail, which is a nice confirmation that the
+  tests notice.
+- Everything must be masked to the pattern length, because `~x` in Python is a
+  negative number, not a 64-bit complement.
+- Search reports end positions, not starts. A real hit lights up several
+  neighbouring ends (an insertion or deletion at the edge still scores within
+  k), so the test for planted copies allows a few positions of slack.
+- My first large-text test was vacuous: random text almost never contains the
+  pattern within 3 edits, so the loop over hits ran zero times and passed. I
+  plant edited copies now and assert each is found.
+- The CLI test caught a real bug: input is decoded as UTF-8 but output went
+  through the console code page, so `cafe` with an accent came out as cp1252
+  bytes. Same family as the stdin bug from the suffix array.
+- Speed: two 20,000-symbol strings with 400 differences in 0.4 s. The table it
+  replaces would be 400 million cells.
+
+## 2026-12-06
+
+Added `scripts/numtheory.py` - Miller-Rabin, Pollard's rho (Brent), extended
+gcd, modular inverse, CRT for non-coprime moduli, totient, divisors, the Jacobi
+symbol and Tonelli-Shanks square roots. All checked against brute-force
+definitions on small inputs and against awkward big ones.
+
+Things I want to remember:
+
+- Miller-Rabin with the first 13 primes as bases is proven for n < 3.3e24. Above
+  that I add 12 more bases, which is "no known counterexample", not a proof, and
+  the docs say so. Shrinking the bases to 2, 3, 5, 7 makes the strong
+  pseudoprime test fail (3215031751 is the one that gets through).
+- The first draft of the hard-semiprime test hung for ten minutes, and the bug
+  was in my test: I had put in two 67-bit primes, which needs about 10^10 rho
+  steps. Rho costs about the square root of the smallest factor, so the test
+  now uses two 40-bit primes (a million steps).
+- I wrote in the docs that rho "keeps returning n" on prime squares, so I
+  special-cased perfect squares. Then I tried rho on p^2 directly and it works
+  fine. The special case stays because it is cheap, but the claim was a guess
+  I had not checked, so I rewrote that paragraph.
+- Brent's version takes one gcd per batch of 128 steps. If the batch overshoots
+  and the gcd is n, replay it one step at a time.
+- `crt` with non-coprime moduli is the part that is easy to get wrong: combine
+  one congruence at a time and require gcd(m, n) to divide the residue
+  difference.
+- Tonelli-Shanks is only needed for p = 1 mod 4; 998244353 = 119 * 2^23 + 1 is
+  the slow case, so it is tested explicitly. Every residue of 17 primes checked.
+
+## 2026-12-04
+
+Added `scripts/fracmatrix.py` - exact linear algebra on matrices of `Fraction`s:
+RREF, rank, determinant, inverse, solving systems (with free variables) and null
+spaces. The point is that "is the pivot zero?" has a real answer, no tolerance.
+
+Things I want to remember:
+
+- One Gauss-Jordan routine does the work for rank, inverse, solve and null
+  space. Inconsistency is just a pivot landing in the `b` column.
+- The determinant is its own forward-elimination loop that tracks the sign of
+  each row swap. I broke that sign on purpose and five tests failed, so the
+  checks (Leibniz sum, Cramer's rule, det(AB) = det(A)det(B)) do bite.
+- Rank is checked against the largest non-zero minor, using entries in
+  -1..1 so rank-deficient matrices come up often instead of almost never.
+- Floats are rejected rather than converted. `Fraction(0.1)` is a 55-digit
+  fraction, and a matrix quietly built from that is worse than an error.
+  Strings like "0.1" are fine because they convert exactly.
+- The 8x8 Hilbert matrix is a nice sanity check: its inverse is all integers,
+  with n^2 in the corner, and exact arithmetic reproduces that.
+- Nothing failed on the first run apart from a leftover no-op assertion I
+  deleted, so the mutation check was the real evidence that the tests work.
+
+## 2026-12-03
+
+Added `scripts/kdtree.py` - a k-d tree with nearest, k-nearest, radius and box
+queries, plus `insert` and a small CLI. Everything is compared with a plain
+linear scan on random points.
+
+Decisions I want to remember:
+
+- The tie rule is the thing to get right. After sorting I move the split point
+  left past equal values, so the left subtree is strictly smaller and the right
+  is greater-or-equal; insert and the box search use the same rule. The tests
+  use a tiny coordinate range on purpose so duplicates and ties are everywhere.
+- The far side of a split is only worth visiting if the plane is closer than the
+  current k-th best. I push it with a bound of the squared plane distance and
+  skip it when the bound already exceeds the worst kept. It is the loose bound
+  (just the plane), which is always safe.
+- Queries and height() use an explicit stack. A tree built by inserting sorted
+  points is a long chain, and recursion would hit Python's limit; there is a
+  400-point test for exactly that.
+- Ties at the k-th distance aren't broken in any defined way, so the test
+  compares distances exactly and points only where they can't tie. The docs say
+  so rather than promising an order I don't guarantee.
+- Everything passed first time, which made me suspicious. I broke the pruning
+  bound on purpose (multiplied it by 4) and six tests failed, so the comparison
+  against the scan really does check the pruning.
+- CLI quirk: a query like `-1,2` looks like an option to argparse, so negative
+  coordinates need `--` first. It is tested and written in the docs.
+
 ## 2026-12-02
 
 Added `scripts/ahocorasick.py` - Aho-Corasick multi-pattern search: build an
