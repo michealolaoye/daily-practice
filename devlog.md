@@ -2,6 +2,21 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-16
+
+Added `scripts/tarjan.py` - strongly connected components, bridges and cut
+vertices. The references are the plain definitions, by brute force.
+
+Things I want to remember:
+
+- "Ignore the parent" is wrong once two edges join the same pair. Ignoring the
+  particular edge I arrived by is right.
+- One CLI test failed on the first run because my expected output was wrong: an
+  isolated node is loaded first, so it is printed first. The order was still
+  a valid reverse topological one.
+- Writing the search with a stack of iterators keeps it close to the recursive
+  version and survives a 50,000 node chain.
+
 ## 2026-12-15
 
 Added `scripts/hungarian.py` - minimum or maximum cost assignment, exact
