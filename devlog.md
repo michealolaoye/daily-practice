@@ -2,6 +2,21 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-17
+
+Added `scripts/lca.py` - lowest common ancestors by binary lifting and by Euler
+tour plus sparse table, with k-th ancestor and distance.
+
+Things I want to remember:
+
+- Two different algorithms in one class is good for testing: each is compared
+  with the brute-force chain walk, and so they cross-check each other.
+- I wrote an edge-count check for repeated edges, then a mutation that deleted
+  it changed nothing. Tracing the search showed a repeated edge is always seen
+  from the parent's side, so the check was unreachable and I removed it.
+- Building the structures for 200,000 nodes takes about 5 s because the lifting
+  table is a dict per level. Queries are fast; the build is not.
+
 ## 2026-12-16
 
 Added `scripts/tarjan.py` - strongly connected components, bridges and cut
