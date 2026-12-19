@@ -2,6 +2,25 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-19
+
+Added `scripts/merkle.py` - RFC 6962 Merkle trees with inclusion and consistency
+proofs and their verifiers.
+
+Things I want to remember:
+
+- My "every wrong size is rejected" test was wrong, and the test failing taught me
+  something: the root does not commit to the tree size, so a proof for a
+  3 leaf tree also verifies as a 4 leaf proof. The size has to come from a signed
+  tree head. I wrote that down as its own test.
+- The CLI printed the size and root before it noticed the index was out of range.
+  It now builds the proof first.
+- My reference for the root reused `node_hash`, so a mutation that removed the
+  `0x01` prefix passed. A test that writes the hashes by hand with `hashlib` fixed
+  that. The two known values I typed from memory were right.
+- Checking all proofs for all sizes up to 40, and every single damage to each, is
+  cheap and finds more than a hand-picked set.
+
 ## 2026-12-17
 
 Added `scripts/lca.py` - lowest common ancestors by binary lifting and by Euler
