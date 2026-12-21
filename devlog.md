@@ -2,6 +2,23 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-21
+
+Added `scripts/reedsolomon.py` - Reed-Solomon encoding and decoding over GF(256),
+with errors and erasures.
+
+Things I want to remember:
+
+- A tiny code is a great oracle: with 2 byte messages I can list every codeword
+  and demand that the decoder agrees with a plain search.
+- Too much damage does not always raise. It can produce a different valid
+  codeword, and no decoder can tell. The docs say so.
+- Mutation testing showed that no test needed the "found as many positions as
+  errors" check. A random search found a word where it does: without it the
+  decoder divides by zero.
+- Three other guards seem never to fire. I kept them and wrote down that they are
+  redundant.
+
 ## 2026-12-19
 
 Added `scripts/merkle.py` - RFC 6962 Merkle trees with inclusion and consistency
