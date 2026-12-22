@@ -2,6 +2,24 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-22
+
+Added `scripts/fmindex.py` - an FM-index: count, locate and extract from the
+Burrows-Wheeler transform and sampled tables.
+
+Things I want to remember:
+
+- The transform is one line once the suffix array exists, and backward search is
+  two table lookups per byte of the pattern. Locating is the same step repeated
+  until it hits a kept position.
+- Extracting a slice needed a different anchor: start at the first kept offset
+  at or after the end of the slice. Rounding down instead failed immediately.
+- My first CLI test was wrong, not the code: an accented letter is two bytes, so
+  the offsets move. Offsets are byte offsets and the doc says so.
+- Checking all patterns up to length 5 on many small texts, at every sampling,
+  caught everything I broke. The three changes that survive cannot change an
+  answer.
+
 ## 2026-12-21
 
 Added `scripts/reedsolomon.py` - Reed-Solomon encoding and decoding over GF(256),
