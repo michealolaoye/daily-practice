@@ -2,6 +2,90 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-22
+
+Added `scripts/fmindex.py` - an FM-index: count, locate and extract from the
+Burrows-Wheeler transform and sampled tables.
+
+Things I want to remember:
+
+- The transform is one line once the suffix array exists, and backward search is
+  two table lookups per byte of the pattern. Locating is the same step repeated
+  until it hits a kept position.
+- Extracting a slice needed a different anchor: start at the first kept offset
+  at or after the end of the slice. Rounding down instead failed immediately.
+- My first CLI test was wrong, not the code: an accented letter is two bytes, so
+  the offsets move. Offsets are byte offsets and the doc says so.
+- Checking all patterns up to length 5 on many small texts, at every sampling,
+  caught everything I broke. The three changes that survive cannot change an
+  answer.
+
+## 2026-12-21
+
+Added `scripts/reedsolomon.py` - Reed-Solomon encoding and decoding over GF(256),
+with errors and erasures.
+
+Things I want to remember:
+
+- A tiny code is a great oracle: with 2 byte messages I can list every codeword
+  and demand that the decoder agrees with a plain search.
+- Too much damage does not always raise. It can produce a different valid
+  codeword, and no decoder can tell. The docs say so.
+- Mutation testing showed that no test needed the "found as many positions as
+  errors" check. A random search found a word where it does: without it the
+  decoder divides by zero.
+- Three other guards seem never to fire. I kept them and wrote down that they are
+  redundant.
+
+## 2026-12-19
+
+Added `scripts/merkle.py` - RFC 6962 Merkle trees with inclusion and consistency
+proofs and their verifiers.
+
+Things I want to remember:
+
+- My "every wrong size is rejected" test was wrong, and the test failing taught me
+  something: the root does not commit to the tree size, so a proof for a
+  3 leaf tree also verifies as a 4 leaf proof. The size has to come from a signed
+  tree head. I wrote that down as its own test.
+- The CLI printed the size and root before it noticed the index was out of range.
+  It now builds the proof first.
+- My reference for the root reused `node_hash`, so a mutation that removed the
+  `0x01` prefix passed. A test that writes the hashes by hand with `hashlib` fixed
+  that. The two known values I typed from memory were right.
+- Checking all proofs for all sizes up to 40, and every single damage to each, is
+  cheap and finds more than a hand-picked set.
+
+## 2026-12-17
+
+Added `scripts/lca.py` - lowest common ancestors by binary lifting and by Euler
+tour plus sparse table, with k-th ancestor and distance.
+
+Things I want to remember:
+
+- Two different algorithms in one class is good for testing: each is compared
+  with the brute-force chain walk, and so they cross-check each other.
+- I wrote an edge-count check for repeated edges, then a mutation that deleted
+  it changed nothing. Tracing the search showed a repeated edge is always seen
+  from the parent's side, so the check was unreachable and I removed it.
+- Building the structures for 200,000 nodes takes about 5 s because the lifting
+  table is a dict per level. Queries are fast; the build is not.
+
+## 2026-12-16
+
+Added `scripts/tarjan.py` - strongly connected components, bridges and cut
+vertices. The references are the plain definitions, by brute force.
+
+Things I want to remember:
+
+- "Ignore the parent" is wrong once two edges join the same pair. Ignoring the
+  particular edge I arrived by is right.
+- One CLI test failed on the first run because my expected output was wrong: an
+  isolated node is loaded first, so it is printed first. The order was still
+  a valid reverse topological one.
+- Writing the search with a stack of iterators keeps it close to the recursive
+  version and survives a 50,000 node chain.
+
 ## 2026-12-15
 
 Added `scripts/hungarian.py` - minimum or maximum cost assignment, exact
