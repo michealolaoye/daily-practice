@@ -2,6 +2,24 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-23
+
+Added `scripts/datecalc.py` - calendar arithmetic from the formulas, checked
+against `datetime`.
+
+Things I want to remember:
+
+- Starting the year in March puts the leap day at the end, and that one idea
+  removes every special case from the day-count formulas.
+- Two of my own tests were wrong. One looped forever by stepping a date before
+  year 1; the other expected January 31 to February 28 to be 28 days, when under
+  my own rule for `diff` it is one month.
+- Checking every day of the first two 400-year cycles plus the days around every
+  month start up to 9999 is about 400,000 dates and runs in 25 seconds. Checking
+  all 3.6 million took over ten minutes, so I dropped it.
+- The one mutation that survives (December 28 against December 31 for the week
+  count) cannot change an answer: 53-week years end on a Thursday or Friday.
+
 ## 2026-12-22
 
 Added `scripts/fmindex.py` - an FM-index: count, locate and extract from the
