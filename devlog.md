@@ -2,6 +2,23 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-26
+
+Added `scripts/scrypt.py` - scrypt with the Salsa20/8 core, BlockMix and ROMix
+written out, checked against `hashlib.scrypt`.
+
+Things I want to remember:
+
+- The whole function is two loops over a table: fill it, then read it in an order
+  taken from the data. Everything else is Salsa20/8 and the BlockMix shuffle.
+- Two of my tests were wrong, not the code: I typed the salt hex for "solt", and
+  `hashlib` raises `TypeError` for a negative `n`, not `ValueError`.
+- Password lengths of 64, 65 and 130 bytes matter: PBKDF2-HMAC hashes any key
+  longer than the 64 byte block first.
+- It takes about a second for N = 1024 and r = 8. That is the point of the function,
+  and also why this is a study and not a tool.
+- Three mutations survive. They cannot change an answer, and the doc says why.
+
 ## 2026-12-23
 
 Added `scripts/datecalc.py` - calendar arithmetic from the formulas, checked
