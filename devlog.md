@@ -2,6 +2,23 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-28
+
+Added `scripts/blake2.py` - BLAKE2b and BLAKE2s with key, salt, personalization
+and any digest length, checked against `hashlib`.
+
+Things I want to remember:
+
+- The whole thing is the parameter block: key length and digest length go into
+  word 0, salt into words 4-5, personalization into 6-7. Testing every key length
+  and every salt/person split is what makes that trustworthy.
+- A keyed hash of an empty message still compresses one block (the padded key),
+  and the final block, even a full one, has to be held back for the last flag.
+- 24 of 26 mutants caught; the survivors only matter beyond 2^64 bytes or are a
+  harmless missing copy.
+- One test failure was Windows: the CLI printed `\r\n`, so the test now
+  normalises line endings.
+
 ## 2026-12-26
 
 Added `scripts/scrypt.py` - scrypt with the Salsa20/8 core, BlockMix and ROMix
