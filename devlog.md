@@ -2,6 +2,21 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-30
+
+Added `scripts/blossom.py` - maximum matching in general graphs, with a
+Tutte-Berge certificate.
+
+Things I want to remember:
+
+- An odd cycle is the only thing that separates this from bipartite matching.
+  Shrinking it is just relabelling every vertex in it with the same base.
+- The certificate is worth having: graphs too big for brute force can still be
+  checked, by code that shares nothing with the search.
+- Seven mutants survived and none of them can change an answer. The nicest one:
+  counting the barrier one too large is rounded away by parity.
+- Every graph on up to six vertices is cheap to enumerate and worth doing first.
+
 ## 2026-12-28
 
 Added `scripts/blake2.py` - BLAKE2b and BLAKE2s with key, salt, personalization
