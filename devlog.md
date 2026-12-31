@@ -2,6 +2,19 @@
 
 Notes on what I actually worked on, in the order I did it. New entries go on top.
 
+## 2026-12-31
+
+Added `scripts/mincostflow.py` - cheapest maximum flow, with prices that prove it.
+
+Things I want to remember:
+
+- The backward edge carries the negated cost, so undoing a unit refunds it. That
+  is the whole reason greedy shortest paths end up optimal.
+- One test expected `ValueError` for source equal to sink and got one from
+  `min()` on an empty path. Checking only the exception type hid that.
+- A test where the second unit has to give back an arc is the one worth writing
+  by hand. Random networks cover the rest.
+
 ## 2026-12-30
 
 Added `scripts/blossom.py` - maximum matching in general graphs, with a
